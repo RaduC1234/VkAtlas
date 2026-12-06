@@ -2,6 +2,7 @@
 
 #include "core/LayerStack.hpp"
 #include "asset/AssetManager.hpp"
+#include "entity/ComponentRegistry.hpp"
 #include "renderer/Renderer.hpp"
 
 #include <filesystem>
@@ -39,6 +40,8 @@ namespace Atlas {
         const Renderer &renderer() const { return renderer_; }
         AssetManager &assets() { return assetManager_; }
         const AssetManager &assets() const { return assetManager_; }
+        ComponentRegistry &components() { return componentRegistry_; }
+        const ComponentRegistry &components() const { return componentRegistry_; }
         const ApplicationCreateInfo &specification() const { return specification_; }
 
         template<class T, class... Args>
@@ -53,6 +56,7 @@ namespace Atlas {
 
     private:
         ApplicationCreateInfo specification_;
+        ComponentRegistry componentRegistry_;
         Renderer renderer_;
         AssetManager assetManager_;
         LayerStack layers_;

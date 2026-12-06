@@ -68,7 +68,7 @@ namespace Atlas {
 
         auto application = std::make_unique<Application>(createInfo);
         application->pushLayer<Runtime::DesktopRuntimeDebugLayer>(application->renderer().window(), createInfo.name);
-        application->pushLayer<ProjectLayer>(application->renderer(), application->assets(), manifestPath, modulePath, startupLevelOverride);
+        application->pushLayer<ProjectLayer>(application->renderer(), application->assets(), application->components(), manifestPath, modulePath, startupLevelOverride);
 
         return application.release();
     }

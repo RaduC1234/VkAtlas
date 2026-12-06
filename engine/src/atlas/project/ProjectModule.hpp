@@ -4,6 +4,7 @@
 #include <string>
 
 #include "asset/AssetManager.hpp"
+#include "entity/ComponentRegistry.hpp"
 #include "scene/IScene.hpp"
 
 namespace Atlas {
@@ -31,6 +32,7 @@ delete module; \
     struct ProjectContext {
         Renderer &renderer;
         AssetManager &assets;
+        ComponentRegistry &components;
         const ProjectManifest &manifest;
         std::filesystem::path projectRoot;
         std::filesystem::path assetRoot;
@@ -39,6 +41,11 @@ delete module; \
     class IProjectModule {
     public:
         virtual ~IProjectModule() = default;
+
+        /// Called before onProjectLoaded, inside a registration scope owned by this module.
+        /// Register game-defined components here; the engine drops them again on unload.
+        virtual void onRegisterComponents(ComponentRegistry &registry) {
+        }
 
         virtual void onProjectLoaded(ProjectContext &context) {
         }

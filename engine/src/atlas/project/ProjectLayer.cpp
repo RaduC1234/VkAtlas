@@ -6,10 +6,11 @@
 #include "renderer/Renderer.hpp"
 
 namespace Atlas {
-    ProjectLayer::ProjectLayer(Renderer &renderer, AssetManager &assets, std::filesystem::path manifestPath, std::filesystem::path moduleOverride, std::filesystem::path startupLevelOverride)
+    ProjectLayer::ProjectLayer(Renderer &renderer, AssetManager &assets, ComponentRegistry &components, std::filesystem::path manifestPath, std::filesystem::path moduleOverride, std::filesystem::path startupLevelOverride)
         : Layer("ProjectLayer"),
           renderer(renderer),
           assets(assets),
+          components(components),
           manifestPath(std::move(manifestPath)),
           moduleOverride(std::move(moduleOverride)),
           startupLevelOverride(std::move(startupLevelOverride)) {
@@ -17,7 +18,7 @@ namespace Atlas {
 
     void ProjectLayer::onAttach() {
         if (!manifestPath.empty()) {
-            projectInstance.load(renderer, assets, manifestPath, moduleOverride, startupLevelOverride);
+            projectInstance.load(renderer, assets, components, manifestPath, moduleOverride, startupLevelOverride);
         }
     }
 
@@ -44,6 +45,6 @@ namespace Atlas {
         manifestPath = std::move(newManifestPath);
         moduleOverride = std::move(newModuleOverride);
         startupLevelOverride = std::move(newStartupLevelOverride);
-        projectInstance.load(renderer, assets, manifestPath, moduleOverride, startupLevelOverride);
+        projectInstance.load(renderer, assets, components, manifestPath, moduleOverride, startupLevelOverride);
     }
 }

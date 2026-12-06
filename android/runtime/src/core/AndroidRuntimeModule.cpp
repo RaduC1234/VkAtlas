@@ -16,6 +16,7 @@ namespace Atlas {
         application->pushLayer<ProjectLayer>(
                 application->renderer(),
                 application->assets(),
+                application->components(),
                 createInfo.projectManifest,
                 createInfo.projectModule,
                 std::filesystem::path{});
