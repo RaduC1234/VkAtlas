@@ -4,6 +4,7 @@
 #include <memory>
 #include <optional>
 
+#include "entity/ComponentRegistry.hpp"
 #include "project/ProjectManifest.hpp"
 #include "project/ProjectModule.hpp"
 #include "utils/DynamicLibrary.hpp"
@@ -23,6 +24,7 @@ namespace Atlas {
         void load(
             Renderer &renderer,
             AssetManager &assets,
+            ComponentRegistry &components,
             const std::filesystem::path &manifestPath,
             const std::filesystem::path &moduleOverride = {},
             const std::filesystem::path &startupLevelOverride = {});
@@ -46,6 +48,8 @@ namespace Atlas {
         std::optional<DynamicLibrary> projectLibrary;
         IProjectModule *projectModule = nullptr;
         DestroyProjectModuleFn destroyProjectModule = nullptr;
+        ComponentRegistry *componentRegistry = nullptr;
+        ComponentRegistry::ModuleToken componentScope = ComponentRegistry::EngineOwner;
         IScene *currentScene = nullptr;
     };
 }

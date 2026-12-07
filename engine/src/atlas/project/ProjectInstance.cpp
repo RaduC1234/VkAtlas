@@ -5,6 +5,7 @@
 
 #include "asset/AssetManager.hpp"
 #include "core/Log.hpp"
+#include "entity/ComponentRegistry.hpp"
 #include "renderer/Renderer.hpp"
 #include "scene/LevelScene.hpp"
 
@@ -26,6 +27,7 @@ namespace Atlas {
     void ProjectInstance::load(
         Renderer &renderer,
         AssetManager &assets,
+        ComponentRegistry &components,
         const std::filesystem::path &manifestPath,
         const std::filesystem::path &moduleOverride,
         const std::filesystem::path &startupLevelOverride) {
@@ -56,7 +58,7 @@ namespace Atlas {
             assets.overwriteRootPath(assetRoot);
 
             projectContext = std::make_unique<ProjectContext>(ProjectContext{
-                renderer, assets, projectManifest, projectRoot, assetRoot
+                renderer, assets, components, projectManifest, projectRoot, assetRoot
             });
 
             if (!projectModulePath.empty()) {
@@ -66,6 +68,16 @@ namespace Atlas {
 
                 projectModule = createProjectModule();
                 if (!projectModule) throw std::runtime_error("Project module factory returned null: " + projectModulePath.string());
+
+                componentRegistry = &components;
+                componentScope = components.openScope(projectModulePath.filename().string());
+                try {
+                    projectModule->onRegisterComponents(components);
+                } catch (...) {
+                    components.closeScope();
+                    throw;
+                }
+                components.closeScope();
 
                 projectModule->onProjectLoaded(*projectContext);
                 currentScene = projectModule->createScene(*projectContext, startupLevel);
@@ -98,6 +110,14 @@ namespace Atlas {
         }
 
         if (projectModule && projectContext) projectModule->onProjectUnloaded(*projectContext);
+
+        // After the scene is gone, so no live registry still holds game-defined components,
+        // and before the library is dropped, since their operations are code inside it.
+        if (componentRegistry && componentScope != ComponentRegistry::EngineOwner) {
+            componentRegistry->unregisterOwner(componentScope);
+        }
+        componentScope = ComponentRegistry::EngineOwner;
+        componentRegistry = nullptr;
         if (destroyProjectModule && projectModule) destroyProjectModule(projectModule);
         if (projectContext) projectContext->assets.clearCaches();
 

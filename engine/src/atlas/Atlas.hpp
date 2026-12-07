@@ -12,7 +12,8 @@
 #include "core/Log.hpp"
 #include "core/Core.hpp"
 
-#include "entity/Object.hpp"
+#include "entity/ComponentRegistry.hpp"
+#include "entity/Components.hpp"
 
 #include "project/ProjectManifest.hpp"
 #include "project/ProjectInstance.hpp"

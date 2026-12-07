@@ -10,7 +10,7 @@ namespace Atlas {
 
     class ProjectLayer final : public Layer {
     public:
-        ProjectLayer(Renderer &renderer, AssetManager &assets, std::filesystem::path manifestPath, std::filesystem::path moduleOverride = {}, std::filesystem::path startupLevelOverride = {});
+        ProjectLayer(Renderer &renderer, AssetManager &assets, ComponentRegistry &components, std::filesystem::path manifestPath, std::filesystem::path moduleOverride = {}, std::filesystem::path startupLevelOverride = {});
 
         void onAttach() override;
         void onDetach() override;
@@ -22,12 +22,15 @@ namespace Atlas {
         const Renderer &getRenderer() const { return renderer; }
         AssetManager &assetManager() { return assets; }
         const AssetManager &assetManager() const { return assets; }
+        ComponentRegistry &componentRegistry() { return components; }
+        const ComponentRegistry &componentRegistry() const { return components; }
         ProjectInstance &project() { return projectInstance; }
         const ProjectInstance &project() const { return projectInstance; }
 
     private:
         Renderer &renderer;
         AssetManager &assets;
+        ComponentRegistry &components;
         std::filesystem::path manifestPath;
         std::filesystem::path moduleOverride;
         std::filesystem::path startupLevelOverride;
